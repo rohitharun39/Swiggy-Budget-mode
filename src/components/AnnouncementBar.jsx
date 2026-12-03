@@ -1,0 +1,1 @@
+export default function AnnouncementBar(){return <div style={{background:'#000',color:'#fff',fontSize:'10px',fontWeight:800,padding:'12px 0',textAlign:'center'}}>FREE UK DELIVERY OVER £75 • 30-DAY RETURNS • AUTUMN '26 ARRIVALS DROPPING WEEKLY</div>}
