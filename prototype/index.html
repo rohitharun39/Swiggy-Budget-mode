@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiggy Budget Mode (concept prototype)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--ink:#282C3F;--mute:#6B7084;--line:#E4E6EB;--or:#FC8019;--orsoft:#FFF0E2;--gr:#1BA672;--grsoft:#E3F6EE;--rd:#D9443A;--rdsoft:#FCE8E6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161C;--card:#1F222B;--ink:#F1F2F5;--mute:#9A9FB0;--line:#2E3240;--orsoft:#3A2A1A;--grsoft:#143328;--rdsoft:#3A1B18;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161C;--card:#1F222B;--ink:#F1F2F5;--mute:#9A9FB0;--line:#2E3240;--orsoft:#3A2A1A;--grsoft:#143328;--rdsoft:#3A1B18;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.45}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+header{padding:20px 18px 6px}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
+.sub{color:var(--mute);margin:2px 0 0;font-size:14px}
+main{flex:1;padding:12px 18px 90px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.big{font-size:40px;font-weight:800;letter-spacing:-1px;color:var(--or)}
+input[type=range]{width:100%;accent-color:var(--or);margin:8px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.lbl{font-weight:600;font-size:14px;color:var(--mute);margin-top:14px}
+.btn{width:100%;border:0;border-radius:12px;background:var(--or);color:#fff;font:inherit;font-weight:800;padding:14px;cursor:pointer;font-size:16px}
+.btn.ghost{background:var(--orsoft);color:var(--or)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--gr);transition:width .3s}
+.bar.over i{background:var(--rd)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mute{color:var(--mute);font-size:13px}
+.day{font-weight:800;margin:14px 0 6px}
+.meal{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.meal:first-of-type{border-top:0}
+.meal b{display:block;font-weight:600}
+.swap{border:1px solid var(--line);background:none;color:var(--or);border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer}
+.tag{display:inline-block;background:var(--grsoft);color:var(--gr);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.was{text-decoration:line-through;color:var(--mute);font-size:13px;margin-left:6px}
+.veg{display:inline-block;width:10px;height:10px;border:1.5px solid var(--gr);border-radius:2px;margin-right:6px;position:relative;top:1px}
+.veg.nv{border-color:var(--rd)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.sw{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+nav{position:sticky;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:14px 4px;cursor:pointer}
+nav button.on{color:var(--or);box-shadow:inset 0 -3px 0 var(--or)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="app">
+<header><h1>Budget mode</h1><p class="sub">Eat well until the last day of the month.</p></header>
+<main>
+<section class="screen on" id="s-setup">
+ <div class="card"><div class="mute">Safe to spend today</div><div class="big" id="sv">₹0</div><div class="mute" id="sn"></div>
+  <div class="row" style="margin-top:12px"><span class="lbl" style="margin:0">Days until next allowance</span><div class="stepper"><button id="dm">−</button><b id="dv">12</b><button id="dp">+</button></div></div>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost" id="us">Set budget to this</button><button class="btn ghost" id="nb">Combos under ₹80</button></div></div>
+ <div class="card">
+  <div class="mute">My food budget</div>
+  <div class="big" id="bv">₹800</div>
+  <input type="range" id="budget" min="300" max="2000" step="50" value="800">
+  <div class="lbl">Plan for how many days?</div>
+  <div class="chips" id="daysChips"></div>
+  <div class="lbl">What do you eat?</div>
+  <div class="chips" id="dietChips"></div>
+ </div>
+ <button class="btn" id="go">Plan my meals</button>
+ <p class="mute" style="text-align:center;margin-top:10px">Meals come from restaurants that deliver to your campus.</p>
+</section>
+
+<section class="screen" id="s-plan">
+ <div class="card">
+  <div class="row"><b id="pSpent">₹0</b><span class="mute" id="pBudget"></span></div>
+  <div class="bar" id="pBar"><i></i></div>
+  <div class="mute" id="pMsg"></div>
+ </div>
+ <div id="planList"></div>
+ <button class="btn" id="orderToday">Order today’s meals from wallet</button>
+ <button class="btn ghost" id="regen" style="margin-top:8px">Make a new plan</button>
+</section>
+
+<section class="screen" id="s-combos">
+ <p class="mute" style="margin-top:0">Student prices, always under ₹100.</p><div class="chips" id="cf" style="margin-bottom:12px"></div>
+ <div id="comboList"></div>
+</section>
+
+<section class="screen" id="s-wallet">
+ <div class="card">
+  <div class="row"><span class="mute">Allowance wallet</span>
+   <label class="sw"><input type="checkbox" id="parent"> Parent view</label></div>
+  <div class="big" id="wBal">₹1,200</div>
+  <div class="mute" id="wNote"></div>
+ </div>
+ <div class="card">
+  <div class="row"><b>Weekly spending limit</b>
+   <div class="stepper"><button id="lm">−</button><b id="lv">₹800</b><button id="lp">+</button></div></div>
+  <div class="mute" style="margin-top:6px">Orders pause for the week once this limit is reached.</div>
+ </div>
+ <div class="card" id="topup">
+  <b>Add money to the wallet</b>
+  <div class="chips"><button class="chip" data-t="500">+ ₹500</button><button class="chip" data-t="1000">+ ₹1,000</button><button class="chip" data-t="2000">+ ₹2,000</button></div>
+  <div class="mute" style="margin-top:8px">Switch on Parent view to add money.</div></div><div class="card" id="reqBox">
+ </div>
+</section>
+</main>
+<div id="toast"></div>
+<nav id="nav">
+ <button data-s="setup" class="on">Budget</button><button data-s="plan">My plan</button><button data-s="combos">Combos</button><button data-s="wallet">Wallet</button>
+</nav></div>
+<script>
+var M=[["Veg thali + chaas","Annapurna Kitchen",79,129,1],["Egg fried rice","Wok Express",89,139,0],["Paneer wrap + cold drink","Roll Junction",99,159,1],["Half chicken biryani","Biryani Point",99,169,0],["Aloo paratha ×2 + curd","Punjabi Dhaba",69,109,1],["Rajma chawal","North Plate",79,119,1],["Masala dosa + filter coffee","South Tiffin",75,125,1],["Chole bhature","Delhi Bites",85,129,1],["Chicken roll + fries","Roll Junction",95,155,0],["Curd rice + pickle","South Tiffin",59,89,1],["Veg fried rice + gobi","Wok Express",89,139,1],["Egg curry + 3 roti","Home Kitchen Co.",95,145,0]];
+var D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var st={budget:800,days:7,diet:"all",plan:[],wallet:1200,limit:800,left:12,req:0,spent:0,cmax:999};
+var $=function(i){return document.getElementById(i)};
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function toast(t){var e=$("toast");e.textContent=t;e.className="on";clearTimeout(toast.h);toast.h=setTimeout(function(){e.className=""},2200)}
+function show(s){document.querySelectorAll(".screen").forEach(function(e){e.classList.toggle("on",e.id==="s-"+s)});document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.s===s)});window.scrollTo(0,0)}
+function chips(id,opts,key,fmt){var c=$(id);c.innerHTML="";opts.forEach(function(o){var b=document.createElement("button");b.className="chip"+(st[key]===o[0]?" on":"");b.textContent=o[1];b.onclick=function(){st[key]=o[0];chips(id,opts,key)};c.appendChild(b)})}
+function pool(){return M.filter(function(m){return st.diet==="all"||m[4]===1})}
+function pick(cap,avoid){var p=pool().filter(function(m){return m[2]<=cap&&m[0]!==avoid});if(!p.length){p=pool().slice().sort(function(a,b){return a[2]-b[2]}).slice(0,2)}
+ p.sort(function(a,b){return b[2]-a[2]});var top=p.slice(0,4);return M.indexOf(top[Math.floor(Math.random()*top.length)])}
+function gen(){var spd=st.budget/st.days>=150?2:1,rem=st.budget,left=st.days*spd,prev="";st.plan=[];
+ for(var d=0;d<st.days;d++){var s=[];for(var k=0;k<spd;k++){var i=pick(rem/left,prev);s.push(i);rem-=M[i][2];left--;prev=M[i][0]}st.plan.push(s)}}
+function total(){return st.plan.reduce(function(a,s){return a+s.reduce(function(b,i){return b+M[i][2]},0)},0)}
+function drawPlan(){var t=total(),over=t>st.budget;$("pSpent").textContent=inr(t)+" planned";$("pBudget").textContent="of "+inr(st.budget);
+ var bar=$("pBar");bar.className="bar"+(over?" over":"");bar.firstChild.style.width=Math.min(100,t/st.budget*100)+"%";
+ var save=st.plan.reduce(function(a,s){return a+s.reduce(function(b,i){return b+M[i][3]-M[i][2]},0)},0);
+ $("pMsg").textContent=over?"Over budget by "+inr(t-st.budget)+". Swap a meal for a cheaper one.":(inr(st.budget-t)+" left over. You save "+inr(save)+" with student prices.");
+ var h="";st.plan.forEach(function(s,d){h+='<div class="day">'+D[d%7]+(d>6?" (next week)":"")+'</div><div class="card" style="padding:4px 16px">';
+  s.forEach(function(i,k){var m=M[i];h+='<div class="meal"><div><b><span class="veg'+(m[4]?"":" nv")+'"></span>'+m[0]+'</b><span class="mute">'+m[1]+' · '+(s.length>1?(k?"Dinner":"Lunch"):"Dinner")+'</span></div><div style="text-align:right"><b>'+inr(m[2])+'</b><br><button class="swap" data-d="'+d+'" data-k="'+k+'">Swap</button></div></div>'});h+="</div>"});
+ $("planList").innerHTML=h;
+ document.querySelectorAll(".swap").forEach(function(b){b.onclick=function(){var d=+b.dataset.d,k=+b.dataset.k,cur=M[st.plan[d][k]][0];var others=pool().filter(function(m){return m[0]!==cur});var n=others[Math.floor(Math.random()*others.length)];st.plan[d][k]=M.indexOf(n);drawPlan()}})}
+function drawCombos(){var h="";var cf=$("cf");cf.innerHTML="";[[999,"All"],[80,"Under ₹80"]].forEach(function(o){var b=document.createElement("button");b.className="chip"+(st.cmax===o[0]?" on":"");b.textContent=o[1];b.onclick=function(){st.cmax=o[0];drawCombos()};cf.appendChild(b)});pool().filter(function(m){return m[2]<=st.cmax}).forEach(function(m){h+='<div class="card"><div class="row"><div><b><span class="veg'+(m[4]?"":" nv")+'"></span>'+m[0]+'</b><div class="mute">'+m[1]+'</div></div><div style="text-align:right"><b>'+inr(m[2])+'</b><span class="was">'+inr(m[3])+'</span></div></div><div class="row" style="margin-top:10px"><span class="tag">Save '+inr(m[3]-m[2])+'</span><button class="swap" data-n="'+m[0]+'">Add to cart</button></div></div>'});
+ $("comboList").innerHTML=h;document.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){toast(b.dataset.n+" added to cart")}})}
+function drawWallet(){drawExtra();var p=$("parent").checked;$("wBal").textContent=inr(st.wallet);$("lv").textContent=inr(st.limit);
+ $("wNote").textContent=p?"Parent view: you can add money and set the limit.":"Your parents add money here. You can spend up to "+inr(st.limit)+" a week.";
+ document.querySelectorAll("#topup .chip").forEach(function(c){c.disabled=!p;c.style.opacity=p?1:.5});$("lm").disabled=$("lp").disabled=!p}
+$("budget").oninput=function(e){st.budget=+e.target.value;$("bv").textContent=inr(st.budget)};
+function drawSafe(){var s=st.wallet/st.left;$("sv").textContent=inr(s);$("dv").textContent=st.left;$("sn").textContent=s<100?"Tight stretch: "+inr(st.wallet)+" for "+st.left+" days. The planner will pick the cheapest meals.":inr(st.wallet)+" in your wallet across "+st.left+" days."}
+function drawExtra(){var p=$("parent").checked,b=$("reqBox");
+ if(!st.req){b.innerHTML=p?'<b>No requests right now</b><div class="mute">Requests from your child show up here.</div>':'<b>Running short?</b><div class="mute" style="margin:4px 0 10px">Send your parents a request. They approve it in one tap.</div><button class="btn ghost" id="rq">Request ₹500</button>'}
+ else{b.innerHTML=p?'<b>Top-up request: '+inr(st.req)+'</b><div class="mute" style="margin:4px 0 10px">For meals this week</div><div class="row"><button class="btn" id="ap" style="width:48%">Approve</button><button class="btn ghost" id="dc" style="width:48%">Decline</button></div>':'<b>Request sent: '+inr(st.req)+'</b><div class="mute">Waiting for your parents. Switch on Parent view to approve it.</div>'}
+ var q=$("rq");if(q)q.onclick=function(){st.req=500;drawWallet();toast("Request sent to parents")};
+ var a=$("ap");if(a)a.onclick=function(){st.wallet+=st.req;toast(inr(st.req)+" approved");st.req=0;drawWallet()};
+ var d=$("dc");if(d)d.onclick=function(){st.req=0;toast("Request declined");drawWallet()};
+ drawSafe()}
+$("dm").onclick=function(){st.left=Math.max(1,st.left-1);drawSafe()};
+$("dp").onclick=function(){st.left=Math.min(30,st.left+1);drawSafe()};
+$("us").onclick=function(){st.budget=Math.min(2000,Math.max(300,Math.round(st.wallet/st.left*st.days/50)*50));$("budget").value=st.budget;$("bv").textContent=inr(st.budget);toast("Budget set to "+inr(st.budget))};
+$("nb").onclick=function(){st.cmax=80;drawCombos();show("combos")};
+chips("daysChips",[[3,"3 days"],[5,"5 days"],[7,"7 days"]],"days");
+chips("dietChips",[["all","Veg and non-veg"],["veg","Veg only"]],"diet");
+$("go").onclick=function(){gen();drawPlan();drawCombos();show("plan")};
+$("regen").onclick=function(){gen();drawPlan()};
+$("orderToday").onclick=function(){var c=st.plan[0].reduce(function(a,i){return a+M[i][2]},0);if(st.spent+c>st.limit){toast("Weekly limit of "+inr(st.limit)+" reached");return}if(c>st.wallet){toast("Not enough in wallet. Ask a parent to add money.");return}st.wallet-=c;st.spent+=c;drawWallet();toast(inr(c)+" paid from wallet")};
+$("parent").onchange=drawWallet;
+document.querySelectorAll("#topup .chip").forEach(function(c){c.onclick=function(){st.wallet+=+c.dataset.t;drawWallet();toast(inr(+c.dataset.t)+" added to wallet")}});
+$("lm").onclick=function(){st.limit=Math.max(200,st.limit-100);drawWallet()};
+$("lp").onclick=function(){st.limit=Math.min(3000,st.limit+100);drawWallet()};
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){if(b.dataset.s==="plan"&&!st.plan.length){gen();drawPlan()}if(b.dataset.s==="combos")drawCombos();show(b.dataset.s)}});
+drawWallet();
+</script></body></html>
